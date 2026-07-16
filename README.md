@@ -1,84 +1,84 @@
 # 📚 Book Price Monitor — AI-Powered Web Scraping & Google Sheets Automation
 
-Avtomatik olaraq bir kitab mağazası saytından (demo məqsədilə [books.toscrape.com](https://books.toscrape.com)) kitab
-məlumatlarını (başlıq, qiymət, reytinq, stok statusu) çəkir, OpenAI API vasitəsilə janrlara görə kateqoriyalaşdırıb
-qısa trend xülasəsi çıxarır və nəticəni Google Sheets-ə yazır — hər işə salındıqda tarixçəyə yeni sətirlər əlavə
-edərək qiymət dəyişikliyini zaman içində izləməyə imkan verir.
+Automatically scrapes book data (title, price, rating, stock status) from a bookstore site (demo target:
+[books.toscrape.com](https://books.toscrape.com)), categorizes each book by genre and generates a short trend
+summary using the Gemini API, and writes the results to Google Sheets — appending new rows on every run so
+you can track price changes over time.
 
-Bu layihə real e-ticarət qiymət monitorinqi / lead-generation / data pipeline avtomatlaşdırma işlərinin
-kiçildilmiş, tam işlək nümunəsidir.
+This project is a small, fully working example of the kind of real-world e-commerce price monitoring /
+lead-generation / data pipeline automation work that's commonly requested in freelance projects.
 
-## 🧩 Necə işləyir
+## 🧩 How it works
 
 ```
-[Web Scraping]  →  [AI Kateqoriyalaşdırma + Analiz]  →  [Google Sheets]
-   (axios +              (OpenAI API)                    (googleapis)
+[Web Scraping]  →  [AI Categorization + Analysis]  →  [Google Sheets]
+   (axios +              (Gemini API)                  (googleapis)
     cheerio)
                               ↓
-                    [node-cron ilə planlaşdırma]
-                    (hər gün avtomatik işə düşür)
+                    [Scheduling via node-cron]
+                    (runs automatically every day)
 ```
 
-## 🛠 Texnologiyalar
+## 🛠 Tech stack
 - **Node.js**
 - **axios + cheerio** — HTML scraping
-- **OpenAI API** — məlumatın strukturlaşdırılması və analiz
-- **Google Sheets API (googleapis)** — nəticələrin yazılması
-- **node-cron** — avtomatik planlaşdırma
+- **Google Gemini API** — data categorization and analysis
+- **Google Sheets API (googleapis)** — writing results
+- **node-cron** — automatic scheduling
 
-## 🚀 Quraşdırma
+## 🚀 Setup
 
-1. Asılılıqları quraşdır:
+1. Install dependencies:
    ```bash
    npm install
    ```
 
-2. `.env.example` faylını `.env` adı ilə kopyala və öz açarlarını daxil et:
+2. Copy `.env.example` to `.env` and fill in your own keys:
    ```bash
    cp .env.example .env
    ```
 
-3. **Google Sheets qoşulması üçün:**
-   - [Google Cloud Console](https://console.cloud.google.com/)-da yeni layihə yarat
-   - Google Sheets API-ni aktivləşdir
-   - Service Account yarat və JSON key faylını endir
-   - Həmin JSON faylın yolunu `.env`-də `GOOGLE_SERVICE_ACCOUNT_KEY_PATH`-ə yaz
-   - Google Sheet yarat, onu Service Account-un e-poçt ünvanı ilə paylaş (Editor icazəsi ver)
-   - Sheet ID-sini `.env`-də `GOOGLE_SHEET_ID`-ə yaz
+3. **To connect Google Sheets:**
+   - Create a new project in [Google Cloud Console](https://console.cloud.google.com/)
+   - Enable the Google Sheets API
+   - Create a Service Account and download the JSON key file
+   - Set the path to that JSON file in `.env` as `GOOGLE_SERVICE_ACCOUNT_KEY_PATH`
+   - Create a Google Sheet and share it with the Service Account's email address (Editor access)
+   - Copy the Sheet ID into `.env` as `GOOGLE_SHEET_ID`
 
-4. **OpenAI API üçün:** `.env`-də `OPENAI_API_KEY` daxil et (bu addım opsionaldır — açar olmasa
-   skript AI analizini ötürüb yalnız xam datanı yazacaq).
+4. **For the Gemini API:** add your `GEMINI_API_KEY` to `.env` (this step is optional — without a key,
+   the script skips AI analysis and writes only the raw scraped data).
 
-## ▶️ İstifadə
+## ▶️ Usage
 
-Bir dəfə işə sal:
+Run once:
 ```bash
 node index.js
 ```
 
-Hər gün avtomatik işə düşməsi üçün (planlaşdırma rejimi):
+Run on a daily schedule (keeps running in the background):
 ```bash
 node index.js --schedule
 ```
 
-## 📂 Fayl strukturu
+## 📂 Project structure
 
-| Fayl | Təyinatı |
+| File | Purpose |
 |---|---|
-| `scraper.js` | Saytdan kitab məlumatlarını çıxarır (pagination dəstəyi ilə) |
-| `aiAnalyze.js` | OpenAI API ilə kateqoriyalaşdırma + trend xülasəsi |
-| `sheetsWriter.js` | Google Sheets-ə append (əlavə etmə) formatında yazma |
-| `index.js` | Bütün addımları birləşdirən əsas skript + cron planlaşdırma |
+| `scraper.js` | Extracts book data from the site (with pagination support) |
+| `aiAnalyze.js` | Categorizes books and generates a trend summary via the Gemini API |
+| `sheetsWriter.js` | Appends rows to Google Sheets |
+| `index.js` | Orchestrates all steps + handles cron scheduling |
 
-## 🔧 Real layihələrə uyğunlaşdırma
+## 🔧 Adapting this for real client projects
 
-Bu şablon istənilən müştəri layihəsinə uyğunlaşdırıla bilər:
-- **Fərqli sayt** → `scraper.js`-də CSS seçicilərini (selectors) dəyişmək kifayətdir
-- **Dinamik/JS-based saytlar** → `cheerio` əvəzinə `playwright` istifadə edilə bilər
-- **Digər çıxış** → Sheets əvəzinə Airtable, Notion, CRM (HubSpot) API-lərinə yazmaq mümkündür
-- **Bildiriş** → Telegram/Slack bot API ilə qiymət düşəndə avtomatik xəbərdarlıq əlavə edilə bilər
+This template can be adapted to almost any automation job:
+- **Different target site** → just update the CSS selectors in `scraper.js`
+- **Dynamic/JS-heavy sites** → swap `cheerio` for `playwright` for full browser rendering
+- **Different destination** → write to Airtable, Notion, or a CRM (e.g. HubSpot) instead of Sheets
+- **Alerts** → add a Telegram/Slack bot integration to notify when a price drops
 
-## ⚠️ Qeyd
+## ⚠️ Note
 
-Bu layihə yalnız təhsil/portfolio məqsədilə açıq test saytından (`books.toscrape.com`) istifadə edir. Real
-müştəri layihələrində scraping edərkən həmişə saytın `robots.txt` faylına və istifadə şərtlərinə əməl edilməlidir.
+This project uses a public scraping sandbox site (`books.toscrape.com`) for demonstration purposes only.
+When scraping real client targets, always check the site's `robots.txt` and terms of service first.
